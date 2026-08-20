@@ -1,0 +1,47 @@
+defaults:
+  - maniflow_pointcloud_policy
+  - _self_
+
+# UniVTAC ManiFlow baseline.
+# Keep batch size at 64; the launcher also enforces this for visual and VT.
+exp_name: "univtac_maniflow_baseline"
+
+# The upstream RoboTwin workspace expects this key, while the base policy
+# config and command-line overrides use `task`.
+robotwin_task: ${task}
+
+policy:
+  n_layer: 8
+  use_pc_color: false
+  visual_cond_len: 1024
+  pointcloud_encoder_cfg:
+    in_channels: 3
+    num_points: ${policy.visual_cond_len}
+
+optimizer:
+  lr: 5.0e-5
+
+training:
+  num_epochs: 301
+  lr_scheduler: cosine
+  lr_warmup_steps: 500
+  max_grad_norm: 0.5
+  checkpoint_every: 50
+  sample_every: 20
+  val_every: 50
+
+checkpoint:
+  save_ckpt: true
+  topk:
+    k: 7
+  save_last_ckpt: false
+
+logging:
+  mode: offline
+
+dataloader:
+  batch_size: 64
+
+  drop_last: true
+val_dataloader:
+  batch_size: 64
